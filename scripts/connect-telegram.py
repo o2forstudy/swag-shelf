@@ -1,12 +1,13 @@
 """Configure this repository's Actions secrets from a private Telegram pairing."""
 import getpass
 import json
+from pathlib import Path
 import secrets
 import subprocess
 import urllib.parse
 import urllib.request
 
-repo = subprocess.check_output(['gh', 'repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'], text=True).strip()
+repo = subprocess.check_output(['gh', 'repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'], cwd=Path(__file__).resolve().parents[1], text=True).strip()
 print(f'Connecting Telegram alerts to {repo}.')
 token = getpass.getpass('Bot token from BotFather (hidden): ').strip()
 challenge = '/pair_' + secrets.token_hex(10)

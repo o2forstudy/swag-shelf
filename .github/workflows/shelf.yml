@@ -16,10 +16,16 @@ jobs:
       - id: refresh
         run: python3 scripts/check.py refresh
       - uses: actions/upload-pages-artifact@v3
+        if: "!cancelled()"
         with:
           path: dist
       - name: Send Telegram alerts
-        run: python3 scripts/check.py notify
+        run: |
+          if [[ -n "$TELEGRAM_BOT_TOKEN" && -n "$TELEGRAM_CHAT_ID" ]]; then
+            python3 scripts/check.py notify
+          else
+            echo "::notice::Telegram alerts are queued until pairing is complete."
+          fi
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
