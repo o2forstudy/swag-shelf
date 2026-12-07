@@ -43,6 +43,12 @@ def active(row, now):
     details = plain(row.get('details'))
     rewards = plain(' '.join(str(p.get('others') or '') for p in row.get('prizes') or []))
     matches = SWAG.search(rewards) or SWAG.search(details)
+    reward_note = ''
+    if matches:
+        source = rewards if SWAG.search(rewards) else details
+        start = max(0, matches.start() - 90)
+        stop = min(len(source), matches.end() + 130)
+        reward_note = ('…' if start else '') + source[start:stop].strip() + ('…' if stop < len(source) else '')
     hack = row.get('type') == 'hackathons'
     if not hack and not matches:
         return
@@ -58,7 +64,7 @@ def active(row, now):
     eligibility = ', '.join(f['name'] for f in row.get('filters') or [] if f.get('type') == 'eligible')
     return dict(title=row['title'], url='https://unstop.com/' + path, mode=mode, label=label+' · Free',
                 until=end, section='hack' if hack else 'other', source='Unstop',
-                note=('Organizer mentions '+matches.group()+'. Check reward conditions. ' if matches else '') + eligibility)
+                note=' '.join(filter(None, [reward_note, eligibility])))
 
 
 def unstop(now):
@@ -124,7 +130,7 @@ def refresh():
     records = unstop(now) | google(now)
     old = FEED.read_text()
     sections = []
-    for key, heading in [('other','Quizzes and other events'), ('hack','Hackathons'), ('google','Google community announcements')]:
+    for key, heading in [('other','Open swag opportunities'), ('google','Google swag announcements'), ('hack','Hackathons')]:
         cards = [card(r) for r in sorted(records.values(), key=lambda r: (r['until'], r['title'])) if r['section'] == key]
         sections.append(f'<section><h2>{heading}</h2><div class="items">' + '\n'.join(cards)
                         + '</div><p class="feed-empty" hidden>No matching opportunities.</p></section>')

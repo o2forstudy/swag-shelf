@@ -92,3 +92,4 @@ textarea { resize: vertical; }
 .feed section { margin: 16px 0 24px; }
 .feed section h2 { font-size: 1.15rem; margin-bottom: 10px; }
 .feed-empty { color: var(--muted); }
+.show-more { margin-top: 14px; }
