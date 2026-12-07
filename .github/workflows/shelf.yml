@@ -1,0 +1,48 @@
+name: Swag Shelf
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+concurrency:
+  group: swag-shelf
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: refresh
+        run: python3 scripts/check.py refresh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Send Telegram alerts
+        run: python3 scripts/check.py notify
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Save feed and delivery progress
+        if: always() && steps.refresh.outcome == 'success'
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dist/opportunities.html monitor-state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh public opportunities and alert queue"
+            git push
+          fi
+  publish:
+    needs: update
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - id: site
+        uses: actions/deploy-pages@v4

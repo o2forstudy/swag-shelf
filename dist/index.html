@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A personal collection tracker for conference, community, and tech swag.">
+<title>Swag Shelf</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap nav"><a class="logo" href="./index.html"><span aria-hidden="true">✦</span> Swag Shelf</a><button type="button" data-add>＋ Add swag</button></div></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+<div><h1 id="title">My swag shelf<span>.</span></h1><p>Keep track of the gear you’ve earned, ordered, and received.</p></div>
+<div class="art" aria-hidden="true"><i class="orbit one"></i><i class="orbit two"></i><i class="spark first">✦</i><i class="spark second">✧</i><i class="spark third">✦</i><div class="gift"><i></i><b></b></div></div>
+</section>
+<section class="stats" aria-label="Collection summary">
+<div><span>Total items</span><strong id="total">0</strong></div>
+<div><span>On the way</span><strong id="transit">0</strong></div>
+<div><span>Received</span><strong id="received">0</strong></div>
+</section>
+<section class="upcoming" aria-labelledby="upcoming-title">
+<h2 id="upcoming-title">Upcoming swags</h2>
+<p>Free swag opportunities and free-entry hackathons. Cards with merchandise rewards list the conditions.</p>
+<label class="participation">Participation
+<select id="participation"><option value="all">All participants</option><option value="solo">Solo</option><option value="team">Team</option></select>
+</label>
+<iframe title="Upcoming Unstop opportunities" id="opportunity-feed" src="opportunities.html"></iframe>
+<a style="color:var(--accent)" href="https://unstop.com/hackathons?types=oppstatus" target="_blank" rel="noopener">Browse the full Unstop hackathon directory</a>
+</section>
+<section class="collection" aria-labelledby="collection-title">
+<h2 id="collection-title">Your collection</h2>
+<div class="filters">
+<input id="search" type="search" aria-label="Search swag" placeholder="Search items or brands">
+<select id="brand-filter" aria-label="Filter by brand"><option value="">All brands</option></select>
+<select id="status-filter" aria-label="Filter by status">
+<option value="">All statuses</option><option>Wishlist</option><option>Claimed</option><option>On the way</option><option>Received</option>
+</select>
+</div>
+<div id="items" class="items"></div>
+<div id="empty" class="empty" hidden><span aria-hidden="true">✦</span><h3 id="empty-title"></h3><p id="empty-copy"></p><button type="button" data-add id="empty-add">＋ Add swag</button></div>
+</section>
+<footer>Saved in this browser.</footer>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+<form id="swag-form">
+<h2 id="editor-title"></h2>
+<label>Item name <input name="itemName" required maxlength="100" placeholder="e.g. Developer hoodie"></label>
+<div class="form-row">
+<label>Brand <input name="brand" required maxlength="60" list="brand-suggestions" placeholder="e.g. Google"></label>
+<datalist id="brand-suggestions"><option value="Google"><option value="Microsoft"></datalist>
+<label>Status <select name="status"><option>Wishlist</option><option>Claimed</option><option>On the way</option><option>Received</option></select></label>
+</div>
+<label>Notes <textarea name="notes" rows="3" maxlength="500" placeholder="Event, program, or other details"></textarea></label>
+<p class="error" id="form-error" role="alert"></p>
+<div class="actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit">Save swag</button></div>
+</form>
+</dialog>
+<p id="notice" role="status" class="notice" hidden></p>
+</body>
+</html>
